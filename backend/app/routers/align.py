@@ -10,14 +10,11 @@ from app.services.run_state import (
     fetch_orders,
     resolve_row,
 )
-from app.services import running_fork_veil
-from app.services import running_fork_veil_panel
-from app.services import running_fork_veil_ledger
 
 router = APIRouter(tags=["对读屏"])
 
 
-def _surface_align_impl():
+def _align_impl():
     """对读屏：运行格只听选定真源，灯与事件痕作旁读附件，漂移当场标出。"""
     arm = current_arm()
     with db() as conn:
@@ -69,7 +66,6 @@ def _surface_align_impl():
 
 @router.get("/对读")
 def align_view():
-    out = _surface_align_impl()
-    with db() as _sc:
-        return running_fork_veil_panel.panel_align_overlay(running_fork_veil.overlay_overview(out, _sc), _sc)
+    """对读屏：运行格只听选定真源，列/灯/事件痕同屏互证，漂移当场标出，无表面覆盖。"""
+    return _align_impl()
 

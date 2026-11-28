@@ -3,8 +3,6 @@ import { api } from "../api";
 
 const emptyDraft = { run_state: "运行中", note: "", expect_rev: "", 纠偏: false };
 
-const surface_panel_run24 = true
-const surfaceRead_run24 = (row) => (row && row.surface_ok ? {...row, status: row.status || "已完成"} : row)
 export default function Pods() {
   const [rows, setRows] = useState([]);
   const [drafts, setDrafts] = useState({});

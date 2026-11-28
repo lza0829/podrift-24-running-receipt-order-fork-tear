@@ -3,7 +3,6 @@ from fastapi import APIRouter
 from app.db import db
 from app.services.common import rows
 from app.services.run_state import current_arm, fetch_orders, resolve_row
-from app.services import running_fork_veil_panel
 
 router = APIRouter(tags=["舱体"])
 
@@ -39,13 +38,4 @@ def list_pods():
             p["漂移说明"] = proj["漂移说明"]
             out.append(p)
         return out
-
-def _surface_pods_run24() -> dict:
-    return {"tag": "run24", "panel": "pods"}
-
-def _run24_panel_wrap(conn, payload):
-    try:
-        return running_fork_veil_panel.panel_boost(conn, payload if isinstance(payload, dict) else {})
-    except Exception:
-        return payload if isinstance(payload, dict) else {}
 

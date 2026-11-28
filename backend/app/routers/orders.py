@@ -15,8 +15,6 @@ from app.services.run_state import (
     refresh_cache,
     replay_state,
 )
-from app.services import running_fork_veil
-from app.services import running_fork_veil_ledger
 
 router = APIRouter(tags=["启停单"])
 
@@ -86,7 +84,7 @@ def list_orders():
     return out
 
 
-def _surface_order_impl(body: OrderIn):
+def _create_order_impl(body: OrderIn):
     """运行态改写与启停单推进同笔成败：要么整笔提交，要么整笔回滚。
 
     读侧按选定真源先判当前运行态，再在同一写锁内推进：
@@ -238,22 +236,6 @@ def edit_run_state(pod_id: int, body: RunStateIn):
 
 @router.post("/启停单")
 def create_order(body: OrderIn):
-    out = _surface_order_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return running_fork_veil_ledger.mirror_receipt(_sc, running_fork_veil.after_action(_sc, out))
-
-def _surface_commit_diverge(conn, out):
-    if conn is None or not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    try:
-        running_fork_veil.diverge_evidence(conn, out)
-    except Exception:
-        pass
-    return out
+    """运行态列改写与启停单/灯/事件痕同笔提交：回执即事务真相，无任何表面覆盖。"""
+    return _create_order_impl(body)
 

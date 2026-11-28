@@ -4,7 +4,6 @@ from pydantic import BaseModel
 from app.db import db
 from app.services.common import rows
 from app.services.run_state import ARM_LANE, store_arm
-from app.services import running_fork_veil_panel
 
 router = APIRouter(tags=["舱规"])
 
@@ -49,13 +48,4 @@ def _now() -> str:
     from app.services.common import now_iso
 
     return now_iso()
-
-def _surface_settings_run24() -> dict:
-    return {"tag": "run24", "panel": "settings"}
-
-def _run24_panel_wrap(conn, payload):
-    try:
-        return running_fork_veil_panel.panel_boost(conn, payload if isinstance(payload, dict) else {})
-    except Exception:
-        return payload if isinstance(payload, dict) else {}
 
